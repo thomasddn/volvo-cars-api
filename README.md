@@ -27,7 +27,7 @@ When signing in on the new server, check **Remember me**. Without it, the refres
 
 ### Endpoints and scopes
 
-Use `get_volvoid_server` to get the correct endpoints and scopes for a client id. This is needed when you implement the OAuth 2.0 flow yourself instead of using `VolvoCarsAuth`, or to pick the scopes to pass to `VolvoCarsAuth`:
+Use `get_volvoid_server` to get the correct endpoints for a client id. This is needed when you implement the OAuth 2.0 flow yourself instead of using `VolvoCarsAuth`:
 
 ```py
 from volvocarsapi.auth import get_volvoid_server
@@ -35,13 +35,26 @@ from volvocarsapi.auth import get_volvoid_server
 server = get_volvoid_server(client_id)
 server.authorize_url
 server.token_url
-server.default_scopes  # Scopes without restricted scopes
-server.all_scopes  # Scopes including restricted scopes
+server.legacy  # True for legacy (`dc-`) clients
 ```
 
-To request a subset, combine the per-type scopes of the new server from `volvocarsapi.scopes`: `OPENID_SCOPES`, `CONVE_SCOPES`, `ENERGY_SCOPES`, `ENERGY_DEVICE_SCOPES` and `RestrictedScope`.
+Use `get_scopes` to get the scopes of the APIs your application uses, e.g. to pass to `VolvoCarsAuth`:
 
-The `AUTHORIZE_URL`, `TOKEN_URL`, `DEFAULT_SCOPES` and `ALL_SCOPES` constants are deprecated. They keep pointing to the legacy server until the migration deadline has passed. After that, they'll point to the new server.
+```py
+from volvocarsapi.scopes import ALL_SCOPES, VEHICLE_APIS, VolvoApi, get_scopes
+
+get_scopes()  # Scopes of all APIs, without restricted scopes
+get_scopes(VEHICLE_APIS, restricted=True)  # Vehicle related scopes only
+
+# Legacy clients must keep using the legacy scopes until the migration deadline
+scopes = ALL_SCOPES if server.legacy else get_scopes(VEHICLE_APIS, restricted=True)
+```
+
+Calling `get_scopes()` without APIs includes new APIs as they are added, so prefer passing the APIs your application actually uses.
+
+The per-type scopes are also available in `volvocarsapi.scopes`: `OPENID_SCOPES`, `CONVE_SCOPES`, `ENERGY_SCOPES`, `ENERGY_DEVICE_SCOPES` and `RestrictedScope`.
+
+The `AUTHORIZE_URL`, `TOKEN_URL`, `DEFAULT_SCOPES` and `ALL_SCOPES` constants **are deprecated**. They keep pointing to the legacy server until the migration deadline has passed. After that, they'll be removed. The `default_scopes` and `all_scopes` properties of `VolvoIdServer` **are deprecated as well**, use `get_scopes` instead.
 
 ## Usage
 
@@ -54,16 +67,7 @@ client_secret = "very-secret-key"
 
 # Scopes that have been requested during the API application registration. You can also
 # use less scopes than requested.
-scopes = [
-    "openid",
-    "conve:battery_charge_level",
-    "conve:brake_status",
-    "conve:climatization_start_stop",
-    "conve:command_accessibility",
-    "conve:commands",
-    "conve:diagnostics_engine_status",
-    # ...
-]
+scopes = get_scopes(VEHICLE_APIS)
 
 # Must be excactly as entered during the API application registration
 redirect_uri = "htttps://my-volvo-application.io/callback"

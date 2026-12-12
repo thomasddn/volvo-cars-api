@@ -27,7 +27,7 @@ request:
       clientId: "{{client_id}}"
       clientSecret: "{{client_secret}}"
       placement: basic_auth_header
-    scope: conve:battery_charge_level conve:brake_status conve:climatization_start_stop conve:command_accessibility conve:commands conve:connectivity_status conve:diagnostics_engine_status conve:diagnostics_workshop conve:doors_status conve:engine_start_stop conve:engine_status conve:environment conve:fuel_status conve:honk_flash conve:lock conve:lock_status conve:navigation conve:odometer_status conve:trip_statistics conve:tyre_status conve:unlock conve:vehicle_relation conve:warnings conve:windows_status energy:capability:read energy:state:read energy_device:user_id_token:readwrite energy_device:wallbox:read energy_device:wallbox:write energy_device:wallbox:control location:read
+    scope: openid conve:battery_charge_level conve:brake_status conve:climatization_start_stop conve:command_accessibility conve:commands conve:connectivity_status conve:diagnostics_engine_status conve:diagnostics_workshop conve:doors_status conve:engine_start_stop conve:engine_status conve:environment conve:fuel_status conve:honk_flash conve:lock conve:lock_status conve:navigation conve:odometer_status conve:trip_statistics conve:tyre_status conve:unlock conve:vehicle_relation conve:warnings conve:windows_status energy:capability:read energy:state:read energy_device:user_id_token:readwrite energy_device:wallbox:read energy_device:wallbox:write energy_device:wallbox:control location:read
     state: ha-volvo-dev
     pkce: {}
     tokenConfig:

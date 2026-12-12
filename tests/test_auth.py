@@ -29,7 +29,10 @@ from volvocarsapi.scopes import (
     ENERGY_DEVICE_SCOPES,
     ENERGY_SCOPES,
     OPENID_SCOPES,
+    VEHICLE_APIS,
     RestrictedScope,
+    VolvoApi,
+    get_scopes,
 )
 
 LEGACY_CLIENT_ID = "dc-abcdef"
@@ -231,6 +234,29 @@ def test_scopes_by_type() -> None:
         ("energy_device:", ENERGY_DEVICE_SCOPES),
     ):
         assert all(scope.startswith(prefix) for scope in scopes)
+
+
+def test_get_scopes_for_vehicle_apis() -> None:
+    """Test selecting vehicle APIs excludes energy device scopes."""
+    assert get_scopes(VEHICLE_APIS) == [*OPENID_SCOPES, *CONVE_SCOPES, *ENERGY_SCOPES]
+    assert get_scopes(reversed(VEHICLE_APIS), restricted=True) == [
+        *get_scopes(VEHICLE_APIS),
+        "conve:lock",
+        "conve:unlock",
+        "conve:engine_start_stop",
+        "conve:honk_flash",
+        "location:read",
+    ]
+
+
+def test_get_scopes_for_energy_device_api() -> None:
+    """Test selecting only the energy device API."""
+    assert get_scopes([VolvoApi.ENERGY_DEVICE], restricted=True) == [
+        "openid",
+        *ENERGY_DEVICE_SCOPES,
+        "energy_device:wallbox:write",
+        "energy_device:wallbox:control",
+    ]
 
 
 @pytest.mark.parametrize(("client_id", "expected"), SERVER_CASES)

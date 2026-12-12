@@ -15,15 +15,7 @@ from aiohttp import ClientError, ClientResponseError, ClientSession, ClientTimeo
 from yarl import URL
 
 from .models import TokenResponse, VolvoApiException, VolvoAuthException
-from .scopes import (
-    ALL_SCOPES,
-    CONVE_SCOPES,
-    DEFAULT_SCOPES,
-    ENERGY_DEVICE_SCOPES,
-    ENERGY_SCOPES,
-    OPENID_SCOPES,
-    RestrictedScope,
-)
+from .scopes import ALL_SCOPES, DEFAULT_SCOPES, get_scopes
 from .util import redact_data
 
 
@@ -33,30 +25,27 @@ class VolvoIdServer:
 
     authorize_url: str
     token_url: str
-    default_scopes: tuple[str, ...]
-    all_scopes: tuple[str, ...]
     legacy: bool = False
 
+    @property
+    def default_scopes(self) -> tuple[str, ...]:
+        """Deprecated: use `get_scopes()` from `volvocarsapi.scopes` instead."""
+        return tuple(DEFAULT_SCOPES if self.legacy else get_scopes())
 
-_DEFAULT_SCOPES = (
-    *OPENID_SCOPES,
-    *CONVE_SCOPES,
-    *ENERGY_SCOPES,
-    *ENERGY_DEVICE_SCOPES,
-)
+    @property
+    def all_scopes(self) -> tuple[str, ...]:
+        """Deprecated: use `get_scopes()` from `volvocarsapi.scopes` instead."""
+        return tuple(ALL_SCOPES if self.legacy else get_scopes(restricted=True))
+
 
 VOLVOID_SERVER = VolvoIdServer(
     authorize_url="https://auth.volvocars.com/realms/volvocars/protocol/openid-connect/auth",
     token_url="https://auth.volvocars.com/realms/volvocars/protocol/openid-connect/token",
-    default_scopes=_DEFAULT_SCOPES,
-    all_scopes=(*_DEFAULT_SCOPES, *(s.value for s in RestrictedScope)),
 )
 
 LEGACY_VOLVOID_SERVER = VolvoIdServer(
     authorize_url="https://volvoid.eu.volvocars.com/as/authorization.oauth2",
     token_url="https://volvoid.eu.volvocars.com/as/token.oauth2",
-    default_scopes=tuple(DEFAULT_SCOPES),
-    all_scopes=tuple(ALL_SCOPES),
     legacy=True,
 )
 
